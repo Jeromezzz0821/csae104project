@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Campus Notices</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <img src="download.png" alt="DMMMSU logo" class="logo" />
+    <span>Don Mariano Marcos Memorial State University</span>
+  </header>
+
+  <nav>
+    <a href="https://www.google.com/search%3Fq%3Dyoutube%26oq%3Dyout%26gs_lcrp%3DEgZjaHJvbWUqEAgAEAAYgwEY4wIYsQMYgAQyEAgAEAAYgwEY4wIYsQMYgAQyDQgBEC4YgwEYsQMYgAQyBggCEEUYOTINCAMQABiDARixAxiABDIKCAQQABixAxiABDIKCAUQABixAxiABDIKCAYQABixAxiABDIGCAcQBRhA0gEIMTA0MGowajeoAgCwAgE%26sourceid%3Dchrome%26source%3Dchrome.ob%26ie%3DUTF-8%26sei%3DEnf1aqzYEYmurfcP66Ht6Q0&q=EgR8ake7GJLu1dcGIjDqxhx_8iBMZQoqZZrbw9IG62QjmTnxc5brYXOYHksoUY7OO5fY4-KAQwn9AjX6n2wyAVJaAUNgrsqRjeSYwsbiAQ">Home</a>
+    <a href="https://www.google.com/search?q=how+to+adjust+the+size+of+text+in+html&oq=how+to+adjust+the+size+of+text+in+ht&gs_lcrp=EgZjaHJvbWUqCAgBEAAYFhgeMgYIABBFGDkyCAgBEAAYFhgeMggIAhAAGBYYHjIICAMQABgWGB4yCAgEEAAYFhgeMggIBRAAGBYYHjIICAYQABgWGB4yCAgHEAAYFhgeMggICBAAGBYYHjIICAkQABgWGB7SAQkyMjM0M2owajeoAgCwAgA&sourceid=chrome&source=chrome.ob&ie=UTF-8">About Us</a>
+    <a href="#">Contact Us</a>
+    <a href="#">Register</a>
+  </nav>
+
+  <main>
+    <h1>Campus Notices</h1>
+
+    <div class="content">
+      <aside>
+        <h3>Login Form</h3>
+        <form id="loginForm" action="" method="post">
+          <div class="row">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required />
+            <img src="user.svg" alt="" class="icon" />
+          </div>
+
+          <div class="row">
+            <label for="password">Password</label>
+            <input type="text" id="password" name="password" required />
+            <img src="lock.svg" alt="" class="icon" />
+          </div>
+
+          <div class="buttons">
+            <button type="submit">Login</button>
+            <button type="button" class="secondary">Register</button>
+            <button type="reset" class="cancel" id="cancelBtn">Cancel</button>
+          </div>
+        </form>
+
+        <div id="output" class="output" hidden>
+          <p><strong>Username:</strong> <span id="outUser"></span></p>
+          <p><strong>Password:</strong> <span id="outPass"></span></p>
+        </div>
+      </aside>
+
+      <img src="download.png" alt="DMMMSU logo" class="side-logo" />
+    </div>
+  </main>
+
+  <footer>COLLEGE OF COMPUTER SCIENCE</footer>
+
+  <script>
+    const form = document.getElementById('loginForm');
+    const output = document.getElementById('output');
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      document.getElementById('outUser').textContent = form.username.value;
+      document.getElementById('outPass').textContent = form.password.value;
+      output.hidden = false;
+    });
+
+    document.getElementById('cancelBtn').addEventListener('click', function () {
+      output.hidden = true;
+    });
+  </script>
+</body>
+</html>
+
