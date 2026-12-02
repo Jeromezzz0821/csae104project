@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyApp</title>
+  <style>
+    :root { --bg: #f8fafc; --text: #0f172a; --card: #fff; --sub: #f1f5f9; --accent: #f7df1e; --ac-txt: #111; --bdr: #e2e8f0; }
+    [data-theme="dark"] { --bg: #0f1117; --text: #f8fafc; --card: #1a1d27; --sub: #242836; --bdr: #2e3344; }
+    [data-cyber="true"] { --accent: #00f5d4; --ac-txt: #061412; }
+    * { box-sizing: border-box; transition: background .2s, color .2s, border-color .2s; }
+    
+    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); }
+    .screen { min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: .9rem; padding: 1rem; }
+    .hidden { display: none !important; }
+    .logo { font-size: 3rem; font-weight: 800; margin: 0; cursor: pointer; user-select: none; }
+    .loader { width: 40px; height: 40px; border: 4px solid var(--sub); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .card { display: grid; gap: .75rem; padding: 1.5rem; width: min(92vw, 350px); border-radius: 16px; background: var(--card); border: 1px solid var(--bdr); box-shadow: 0 10px 25px rgba(0,0,0,.1); }
+    h2, p { margin: 0; }
+    .muted { opacity: .7; font-size: .85rem; }
+    input, button { padding: .65rem .8rem; border-radius: 8px; border: 1px solid var(--bdr); font: inherit; font-size: .92rem; }
+    input { width: 100%; background: var(--sub); color: var(--text); }
+    input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    button { background: var(--accent); color: var(--ac-txt); font-weight: 600; border: none; cursor: pointer; }
+    .sec { background: var(--sub); color: var(--text); border: 1px solid var(--bdr); font-size: .82rem; padding: .45rem .7rem; }
+    .pw-box { position: relative; display: flex; align-items: center; }
+    .eye { position: absolute; right: 6px; background: transparent; padding: .2rem .4rem; }
+    .meter { height: 4px; background: var(--sub); border-radius: 4px; overflow: hidden; margin-top: -.35rem; }
+    .bar { height: 100%; width: 0; transition: width .2s, background .2s; }
+    .err { color: #e11d48; font-size: .83rem; min-height: 1em; }
+    .row { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+    .avatar { width: 54px; height: 54px; border-radius: 14px; background: var(--accent); color: var(--ac-txt); display: grid; place-items: center; font-weight: 800; font-size: 1.3rem; cursor: pointer; user-select: none; }
+    .pill { background: var(--sub); border: 1px solid var(--bdr); border-radius: 99px; padding: .25rem .65rem; font-size: .8rem; cursor: pointer; }
+    .themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+    .themes button.active { outline: 2px solid var(--accent); }
+    .top-bar { position: fixed; top: 1rem; right: 1rem; display: flex; gap: .4rem; }
+    .toast { position: fixed; bottom: 1rem; right: 1rem; background: var(--card); border: 1px solid var(--bdr); border-left: 4px solid var(--accent); padding: .65rem .9rem; border-radius: 10px; font-size: .85rem; font-weight: 600; box-shadow: 0 8px 20px rgba(0,0,0,.15); }
+    a { color: var(--text); font-size: .85rem; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <button id="replay" class="sec">↻ Splash</button>
+    <button id="themeBtn" class="sec">Dark</button>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+
+  <section id="splash" class="screen">
+    <h1 class="logo" id="logo" title="Triple-click me!">MyApp</h1>
+    <div class="loader"></div>
+  </section>
+
+  <section id="register" class="screen hidden">
+    <form id="regForm" class="card" novalidate>
+      <h2>Create Account</h2>
+      <input name="name" placeholder="Full Name" required>
+      <input name="email" type="email" placeholder="Email" required>
+      <div class="pw-box"><input name="pw" id="rPw" type="password" placeholder="Password (8+ chars)" required><button type="button" class="eye" data-t="rPw">👁️</button></div>
+      <div class="meter"><div id="bar" class="bar"></div></div>
+      <div class="pw-box"><input name="cf" id="rCf" type="password" placeholder="Confirm Password" required><button type="button" class="eye" data-t="rCf">👁️</button></div>
+      <button>Register</button>
+      <p id="regErr" class="err"></p>
+      <a href="#" id="toLogin">Have an account? Sign in</a>
+    </form>
+  </section>
+
+  <section id="login" class="screen hidden">
+    <form id="logForm" class="card" novalidate>
+      <h2>Sign In</h2>
+      <input name="email" type="email" placeholder="Email" required>
+      <div class="pw-box"><input name="pw" id="lPw" type="password" placeholder="Password" required><button type="button" class="eye" data-t="lPw">👁️</button></div>
+      <button>Sign In</button>
+      <button type="button" id="demoFill" class="sec">⚡ Demo Fill</button>
+      <p id="logErr" class="err"></p>
+      <a href="#" id="toReg">Create an account</a>
+    </form>
+  </section>
+
+  <section id="welcome" class="screen hidden">
+    <div class="card" style="width: min(92vw, 400px);">
+      <div class="row">
+        <div class="avatar" id="avatar" title="Triple-click me!">AR</div>
+        <div>
+          <p id="greet" class="muted">Welcome</p>
+          <h2 id="uName">User</h2>
+          <p id="uMail" class="muted"></p>
+        </div>
+      </div>
+      <div class="row" style="justify-content: space-between;">
+        <span id="mood" class="pill">🚀 Building</span>
+        <span id="streak" class="muted">🔥 1 login</span>
+      </div>
+      <div class="themes">
+        <button type="button" class="sec" data-m="light">Light</button>
+        <button type="button" class="sec" data-m="dark">Dark</button>
+        <button type="button" class="sec" data-m="cyber">Cyber</button>
+      </div>
+      <button id="logout" class="sec">Sign Out</button>
+    </div>
+  </section>
+
+  <script>
+    const $ = (s) => document.querySelector(s);
+    const root = document.documentElement;
+    const moods = ["🚀 Building", "☕ Focused", "🎧 Coding", "⚡ Shipping", "🌙 Night Owl"];
+    const store = {
+      get: (k, d = null) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+      set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+    };
+
+    // Seed demo user
+    if (!store.get("users", []).some(u => u.email === "demo@myapp.dev")) {
+      store.set("users", [...store.get("users", []), { name: "Alex Rivera", email: "demo@myapp.dev", pw: "Password123!", logins: 0, mood: 0 }]);
+    }
+
+    let toastTimer;
+    const notify = (msg) => {
+      const t = $("#toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add("hidden"), 2500);
+    };
+
+    const show = (id) => document.querySelectorAll(".screen").forEach(s => s.classList.toggle("hidden", s.id !== id));
+
+    const openDash = (u) => {
+      const hr = new Date().getHours();
+      $("#greet").textContent = hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening";
+      $("#uName").textContent = u.name;
+      $("#uMail").textContent = u.email;
+      $("#avatar").textContent = u.name.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase();
+      $("#mood").textContent = moods[u.mood ?? 0];
+      $("#streak").textContent = `🔥 ${u.logins} ${u.logins === 1 ? "login" : "logins"}`;
+      store.set("active", u.email);
+      show("welcome");
+    };
+
+    // Splash sequence
+    let splashId;
+    const startSplash = () => {
+      clearTimeout(splashId);
+      show("splash");
+      splashId = setTimeout(() => {
+        const u = store.get("users", []).find(x => x.email === store.get("active"));
+        u ? openDash(u) : show("register");
+      }, 1500);
+    };
+    startSplash();
+    $("#replay").onclick = startSplash;
+
+    // Theme & Cyber Mode
+    const applyTheme = (theme, cyber = root.dataset.cyber === "true") => {
+      root.dataset.theme = theme;
+      root.dataset.cyber = cyber;
+      $("#themeBtn").textContent = theme === "dark" ? "Light" : "Dark";
+      document.querySelectorAll(".themes button").forEach(b => {
+        const m = b.dataset.m;
+        b.classList.toggle("active", cyber ? m === "cyber" : m === theme);
+      });
+      store.set("theme", { theme, cyber });
+    };
+    const saved = store.get("theme", { theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light", cyber: false });
+    applyTheme(saved.theme, saved.cyber);
+
+    $("#themeBtn").onclick = () => {
+      const next = root.dataset.theme === "dark" ? "light" : "dark";
+      applyTheme(next, false);
+      notify(`${next[0].toUpperCase() + next.slice(1)} mode`);
+    };
+
+    document.querySelector(".themes").onclick = (e) => {
+      const m = e.target.dataset.m;
+      if (!m) return;
+      m === "cyber" ? applyTheme("dark", true) : applyTheme(m, false);
+      notify(`Theme: ${m.toUpperCase()}`);
+    };
+
+    // Triple-click easter egg
+    let clicks = 0, clickTimer;
+    ["#logo", "#avatar"].forEach(sel => $(sel).onclick = () => {
+      clearTimeout(clickTimer);
+      clickTimer = setTimeout(() => clicks = 0, 700);
+      if (++clicks === 3) {
+        const next = root.dataset.cyber !== "true";
+        applyTheme(next ? "dark" : root.dataset.theme, next);
+        notify(next ? "⚡ Cyber Neon Mode!" : "Classic theme restored");
+        clicks = 0;
+      }
+    });
+
+    // Global click navigation & password peek
+    document.addEventListener("click", (e) => {
+      const id = e.target.id;
+      if (id === "toLogin") { e.preventDefault(); show("login"); }
+      if (id === "toReg") { e.preventDefault(); show("register"); }
+      if (id === "logout") { store.set("active", null); show("login"); notify("Signed out"); }
+      if (e.target.classList.contains("eye")) {
+        const inp = document.getElementById(e.target.dataset.t);
+        inp.type = inp.type === "password" ? "text" : "password";
+        e.target.textContent = inp.type === "password" ? "👁️" : "🙈";
+      }
+    });
+
+    // Mood cycler
+    $("#mood").onclick = () => {
+      const users = store.get("users", []);
+      const u = users.find(x => x.email === store.get("active"));
+      if (!u) return;
+      u.mood = ((u.mood ?? 0) + 1) % moods.length;
+      store.set("users", users);
+      $("#mood").textContent = moods[u.mood];
+    };
+
+    // Password strength meter
+    $("#rPw").oninput = (e) => {
+      const v = e.target.value;
+      const score = (v.length >= 8 ? 40 : 0) + (/[A-Z]/.test(v) && /\d/.test(v) ? 30 : 0) + (/[^A-Za-z0-9]/.test(v) ? 30 : 0);
+      $("#bar").style.width = `${score}%`;
+      $("#bar").style.background = score < 40 ? "#e11d48" : score < 80 ? "#f59e0b" : "#16a34a";
+    };
+
+    // Demo fill
+    $("#demoFill").onclick = () => {
+      const f = $("#logForm").elements;
+      f.email.value = "demo@myapp.dev";
+      f.pw.value = "Password123!";
+      notify("Demo filled!");
+    };
+
+    // Registration
+    $("#regForm").onsubmit = (e) => {
+      e.preventDefault();
+      const f = e.target.elements, err = $("#regErr");
+      err.textContent = "";
+      try {
+        const name = f.name.value.trim(), email = f.email.value.trim().toLowerCase();
+        if (!name || !email.includes("@")) throw new Error("Enter a valid name and email");
+        if (f.pw.value.length < 8) throw new Error("Password needs 8+ characters");
+        if (f.pw.value !== f.cf.value) throw new Error("Passwords do not match");
+        const users = store.get("users", []);
+        if (users.some(u => u.email === email)) throw new Error("Email already registered");
+        const user = { name, email, pw: f.pw.value, logins: 1, mood: 0 };
+        store.set("users", [...users, user]);
+        e.target.reset();
+        $("#bar").style.width = "0";
+        notify(`🎉 Welcome, ${name}!`);
+        openDash(user);
+      } catch (ex) { err.textContent = ex.message; }
+    };
+
+    // Login
+    $("#logForm").onsubmit = (e) => {
+      e.preventDefault();
+      const f = e.target.elements, users = store.get("users", []);
+      const u = users.find(x => x.email === f.email.value.trim().toLowerCase() && x.pw === f.pw.value);
+      if (!u) return $("#logErr").textContent = "Invalid email or password";
+      $("#logErr").textContent = "";
+      u.logins = (u.logins ?? 0) + 1;
+      store.set("users", users);
+      e.target.reset();
+      notify(`👋 Welcome back, ${u.name}!`);
+      openDash(u);
+    };
+  </script>
+</body>
+</html>
